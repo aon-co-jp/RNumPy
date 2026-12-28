@@ -157,12 +157,12 @@ impl Array {
     pub fn tanh(&self) -> Array {
         self.mapv(f64::tanh)
     }
-    /// np.sign: -1, 0 or +1 (0 stays 0, unlike the bifurcation helper).
+    /// np.sign: -1, 0 or +1, propagating NaN and keeping zero at zero.
     pub fn sign(&self) -> Array {
-        self.mapv(|x| if x > 0.0 { 1.0 } else if x < 0.0 { -1.0 } else { 0.0 })
+        self.mapv(|x| if x == 0.0 { 0.0 } else { x.signum() })
     }
     pub fn clip(&self, lo: f64, hi: f64) -> Array {
-        self.mapv(|x| x.max(lo).min(hi))
+        self.mapv(|x| if x.is_nan() { x } else { x.max(lo).min(hi) })
     }
     pub fn powi(&self, n: i32) -> Array {
         self.mapv(|x| x.powi(n))
@@ -363,6 +363,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn clip_preserves_nan_with_finite_bounds() {
+        let a = Array::from_vec(vec![-3.0, 0.5, 4.0, f64::NAN]);
+        let values = a.clip(-1.0, 2.0).to_vec();
+        assert_eq!(&values[..3], &[-1.0, 0.5, 2.0]);
+        assert!(values[3].is_nan(), "got {values:?}");
+    }
+
+    #[test]
     fn constructors() {
         assert_eq!(arange(0.0, 5.0, 2.0).to_vec(), vec![0.0, 2.0, 4.0]);
         assert_eq!(linspace(0.0, 1.0, 5).to_vec(), vec![0.0, 0.25, 0.5, 0.75, 1.0]);
@@ -380,6 +388,14 @@ mod tests {
         assert!(a.reshape(&[4, 2]).is_err());
         assert_eq!(a.row(1).to_vec(), vec![3.0, 4.0, 5.0]);
         assert_eq!(a.col(0).to_vec(), vec![0.0, 3.0]);
+    }
+
+    #[test]
+    fn sign_preserves_nan() {
+        let a = Array::from_vec(vec![f64::NAN, -2.0, 0.0, 3.0]);
+        let signs = a.sign().to_vec();
+        assert!(signs[0].is_nan(), "expected NaN, got {:?}", signs[0]);
+        assert_eq!(&signs[1..], &[-1.0, 0.0, 1.0]);
     }
 
     #[test]
