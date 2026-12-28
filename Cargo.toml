@@ -1,0 +1,12 @@
+[package]
+name = "rnumpy"
+version = "0.1.0"
+edition = "2021"
+description = "Pure Rust, dependency-free subset of NumPy: ndarray with broadcasting, reductions, matmul, linalg, seeded random"
+repository = "https://github.com/aon-co-jp/RNumPy"
+
+[dependencies]
+
+[profile.release]
+lto = true
+strip = true

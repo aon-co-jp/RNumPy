@@ -1,0 +1,4 @@
+# PORTING / 引っ越し用メモ (RNumPy 0.1.0)
+
+**日本語**: 作りたて(2026-12-28)。`cargo test --release` で全件通ること。次にやること: (1) pl2pl に `NUMPY-MAP.md` の対応を読み込ませ、`import numpy as np` を含む Python を変換して試験、(2) RMojo からの呼び出し口、(3) `np.where`/`concatenate`/ブール添字、(4) 速度測定。再開メッセージ: 「RNumPy の続き。まず PORTING.md と NUMPY-MAP.md を読み、`cargo test --release` を確認してから pl2pl への取り込みを進める。秘密は出さない。返答は日本語のみ。」
+**English**: Brand new (2026-12-28). `cargo test --release` must pass. Next: (1) make pl2pl read the mapping in `NUMPY-MAP.md` and test on Python using `import numpy as np`, (2) an entry point for RMojo, (3) `np.where`/`concatenate`/boolean indexing, (4) benchmarks. Resume message: "Continuing RNumPy. Read PORTING.md and NUMPY-MAP.md, confirm `cargo test --release`, then wire it into pl2pl. Never show secrets. Reply in Japanese only."
